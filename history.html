@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知識快手：綜合挑戰版</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    :root {
+      --bg-a: #e8ecf9;
+      --bg-b: #f3effa;
+      --bg-c: #eaf4f8;
+      --clay-white: #f7f8fc;
+      --clay-light: rgba(255, 255, 255, 0.92);
+      --clay-shade: rgba(145, 158, 192, 0.28);
+      --clay-inset-dark: rgba(142, 156, 190, 0.28);
+      --ink: #3c4257;
+      --ink-muted: #707994;
+
+      --accent: #6aa6f8;
+      --accent-light: #93c1ff;
+      --accent-deep: #4378c9;
+      --accent-soft: #e2eeff;
+      --accent-glow: rgba(106, 166, 248, 0.42);
+      --accent-inset-dark: rgba(45, 92, 168, 0.34);
+
+      --danger: #f26c76;
+      --danger-deep: #c9424e;
+      --danger-soft: #ffe8eb;
+      --ok: #58c295;
+      --ok-deep: #2e9168;
+      --ok-soft: #e2f7ee;
+
+      --font-clay: "jf open 粉圓 2.0", "Huninn", "PingFang TC", "Microsoft JhengHei UI", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Trebuchet MS", sans-serif;
+
+      --clay-panel-shadow:
+        10px 14px 26px rgba(132, 145, 180, 0.26),
+        -6px -6px 18px rgba(255, 255, 255, 0.85),
+        inset -6px -7px 14px rgba(148, 162, 196, 0.22),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.95);
+
+      --clay-btn-shadow:
+        6px 10px 18px var(--accent-glow),
+        inset -4px -6px 10px var(--accent-inset-dark),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.55);
+
+      --clay-btn-active:
+        2px 4px 8px var(--accent-glow),
+        inset 3px 5px 10px var(--accent-inset-dark),
+        inset -2px -3px 6px rgba(255, 255, 255, 0.3);
+    }
+
+    body[data-subject="math"] {
+      --accent: #6aa6f8;
+      --accent-light: #9ac5ff;
+      --accent-deep: #4378c9;
+      --accent-soft: #e4f0ff;
+      --accent-glow: rgba(106, 166, 248, 0.42);
+      --accent-inset-dark: rgba(45, 92, 168, 0.34);
+    }
+    body[data-subject="history"] {
+      --accent: #f38c77;
+      --accent-light: #ffb09e;
+      --accent-deep: #c75c47;
+      --accent-soft: #ffece7;
+      --accent-glow: rgba(243, 140, 119, 0.44);
+      --accent-inset-dark: rgba(173, 72, 52, 0.34);
+    }
+    body[data-subject="english"] {
+      --accent: #5dc59a;
+      --accent-light: #8ee0be;
+      --accent-deep: #328f68;
+      --accent-soft: #e2f7ee;
+      --accent-glow: rgba(93, 197, 154, 0.42);
+      --accent-inset-dark: rgba(34, 118, 84, 0.34);
+    }
+    body[data-subject="poetry"] {
+      --accent: #f0bc58;
+      --accent-light: #ffd582;
+      --accent-deep: #bf8724;
+      --accent-soft: #fff5dc;
+      --accent-glow: rgba(240, 188, 88, 0.46);
+      --accent-inset-dark: rgba(168, 114, 24, 0.32);
+    }
+
+    body {
+      background: linear-gradient(145deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--font-clay);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Soft floating 3D clay bubbles in page backdrop */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      box-shadow:
+        12px 18px 34px rgba(130, 145, 185, 0.2),
+        inset -10px -12px 24px rgba(110, 125, 165, 0.16),
+        inset 10px 10px 22px rgba(255, 255, 255, 0.72);
+    }
+    .blob-1 { width: 170px; height: 170px; top: -35px; left: -30px; background: #dbe9ff; }
+    .blob-2 { width: 120px; height: 120px; top: 14%; right: -24px; background: #ffe4de; }
+    .blob-3 { width: 150px; height: 150px; bottom: 8%; left: -36px; background: #daf5ea; }
+    .blob-4 { width: 96px; height: 96px; bottom: -18px; right: 7%; background: #fff0cc; }
+
+    main {
+      width: 100%;
+      max-width: 790px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    main.shake {
+      animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    /* Clay Header */
+    header {
+      background: linear-gradient(160deg, #ffffff 0%, #f1f4fc 100%);
+      border-radius: 28px;
+      padding: 12px 20px;
+      text-align: center;
+      box-shadow: var(--clay-panel-shadow);
+    }
+    .sub-title {
+      display: inline-block;
+      background: linear-gradient(145deg, var(--accent-light), var(--accent));
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      letter-spacing: 0.6px;
+      box-shadow:
+        3px 5px 10px var(--accent-glow),
+        inset -2px -3px 6px var(--accent-inset-dark),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.55);
+    }
+    h1 {
+      font-size: clamp(1.48rem, 4vw, 1.9rem);
+      color: var(--ink);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+    .version {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* Clay Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      background: linear-gradient(160deg, #ffffff 0%, #eff2fa 100%);
+      border-radius: 26px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: var(--clay-panel-shadow);
+    }
+    .stat-pill {
+      background: #eef1f9;
+      border-radius: 18px;
+      padding: 6px 8px;
+      box-shadow:
+        inset 4px 4px 8px rgba(150, 162, 194, 0.28),
+        inset -4px -4px 8px rgba(255, 255, 255, 0.92);
+    }
+    .stat-label {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .stat-val {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--accent-deep);
+      line-height: 1.2;
+    }
+    .stat-val.danger { color: var(--danger-deep); }
+    .strike-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 3px;
+    }
+    .strike-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #dfe4f0;
+      box-shadow:
+        inset 2px 2px 4px rgba(135, 148, 180, 0.42),
+        inset -1px -1px 3px rgba(255, 255, 255, 0.85);
+      transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.2s, box-shadow 0.2s;
+    }
+    .strike-dot.used {
+      background: linear-gradient(145deg, #ff9aa2, var(--danger));
+      box-shadow:
+        2px 3px 6px rgba(242, 108, 118, 0.45),
+        inset -2px -2px 4px rgba(176, 44, 56, 0.4),
+        inset 2px 2px 4px rgba(255, 255, 255, 0.65);
+      transform: scale(1.18);
+    }
+    .btn-switch {
+      background: linear-gradient(155deg, #ffffff 0%, #e9edf8 100%);
+      border: none;
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow:
+        5px 7px 14px rgba(138, 152, 186, 0.3),
+        inset -3px -4px 8px rgba(145, 160, 195, 0.25),
+        inset 3px 4px 8px rgba(255, 255, 255, 0.95);
+      transition: transform 0.14s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.14s, color 0.14s;
+    }
+    .btn-switch:hover {
+      color: var(--accent-deep);
+      transform: translateY(-2px);
+    }
+    .btn-switch:active {
+      transform: scale(0.95) translateY(2px);
+      box-shadow:
+        2px 3px 6px rgba(138, 152, 186, 0.25),
+        inset 3px 4px 8px rgba(145, 160, 195, 0.35),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Clay Stage Container */
+    .game-container {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 49vh, 445px);
+      background: #e9effa;
+      border-radius: 32px;
+      overflow: hidden;
+      padding: 0;
+      box-shadow:
+        12px 18px 32px rgba(130, 145, 182, 0.32),
+        -8px -8px 22px rgba(255, 255, 255, 0.9),
+        inset 0 0 0 6px rgba(255, 255, 255, 0.78);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 32px;
+    }
+
+    /* Clay Start Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, rgba(244, 246, 253, 0.94) 0%, rgba(235, 240, 251, 0.95) 100%);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 20px;
+      text-align: center;
+      z-index: 10;
+      overflow-y: auto;
+      border-radius: 32px;
+      box-shadow:
+        inset -8px -10px 20px rgba(152, 165, 198, 0.22),
+        inset 8px 10px 20px rgba(255, 255, 255, 0.9);
+    }
+    .overlay.hidden { display: none; }
+    .overlay h2 {
+      font-size: 1.52rem;
+      color: var(--ink);
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+    .overlay p.intro-desc {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      max-width: 490px;
+      line-height: 1.48;
+      font-weight: 700;
+    }
+
+    /* Clay Subject Cards */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(156px, 238px));
+      gap: 12px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 496px;
+      justify-content: center;
+    }
+    .subject-card {
+      background: linear-gradient(155deg, #ffffff 0%, #f0f3fb 100%);
+      border: none;
+      border-radius: 24px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow:
+        7px 10px 20px rgba(138, 152, 188, 0.28),
+        -4px -4px 12px rgba(255, 255, 255, 0.9),
+        inset -5px -6px 12px rgba(152, 166, 200, 0.22),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.95);
+      transition: transform 0.16s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow 0.16s, background 0.16s;
+    }
+    .subject-card:hover { transform: translateY(-3px) scale(1.01); }
+    .subject-card:active { transform: scale(0.96) translateY(2px); }
+
+    .subject-card .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .subject-card .card-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow:
+        3px 5px 10px rgba(60, 72, 100, 0.2),
+        inset -2px -3px 6px rgba(0, 0, 0, 0.18),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.45);
+    }
+    .subject-card[data-mode="math"] .card-badge { background: linear-gradient(145deg, #98c5ff, #6aa6f8); }
+    .subject-card[data-mode="history"] .card-badge { background: linear-gradient(145deg, #ffb2a1, #f38c77); }
+    .subject-card[data-mode="english"] .card-badge { background: linear-gradient(145deg, #91e2c0, #5dc59a); }
+    .subject-card[data-mode="poetry"] .card-badge { background: linear-gradient(145deg, #ffd786, #f0bc58); }
+
+    .subject-card .card-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e6ebf5;
+      color: var(--ink-muted);
+      box-shadow:
+        inset 2px 2px 4px rgba(145, 158, 190, 0.26),
+        inset -1px -1px 3px rgba(255, 255, 255, 0.85);
+    }
+    .subject-card .card-desc {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    /* Selected Puffed Colored Clay Card */
+    .subject-card[data-mode="math"].selected {
+      background: linear-gradient(155deg, #edf5ff 0%, #d4e6ff 100%);
+      box-shadow:
+        8px 12px 22px rgba(106, 166, 248, 0.36),
+        -4px -4px 12px rgba(255, 255, 255, 0.9),
+        inset -6px -7px 13px rgba(67, 120, 201, 0.25),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.92);
+    }
+    .subject-card[data-mode="math"].selected .card-tag {
+      background: linear-gradient(145deg, #98c5ff, #6aa6f8);
+      color: #fff;
+      box-shadow: 2px 3px 6px rgba(106, 166, 248, 0.35), inset -1px -2px 4px rgba(45, 92, 168, 0.28);
+    }
+    .subject-card[data-mode="history"].selected {
+      background: linear-gradient(155deg, #fff1ed 0%, #ffdcd3 100%);
+      box-shadow:
+        8px 12px 22px rgba(243, 140, 119, 0.36),
+        -4px -4px 12px rgba(255, 255, 255, 0.9),
+        inset -6px -7px 13px rgba(199, 92, 71, 0.22),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.92);
+    }
+    .subject-card[data-mode="history"].selected .card-tag {
+      background: linear-gradient(145deg, #ffb2a1, #f38c77);
+      color: #fff;
+      box-shadow: 2px 3px 6px rgba(243, 140, 119, 0.35), inset -1px -2px 4px rgba(173, 72, 52, 0.28);
+    }
+    .subject-card[data-mode="english"].selected {
+      background: linear-gradient(155deg, #ecfaf3 0%, #cff0e1 100%);
+      box-shadow:
+        8px 12px 22px rgba(93, 197, 154, 0.36),
+        -4px -4px 12px rgba(255, 255, 255, 0.9),
+        inset -6px -7px 13px rgba(50, 143, 104, 0.24),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.92);
+    }
+    .subject-card[data-mode="english"].selected .card-tag {
+      background: linear-gradient(145deg, #91e2c0, #5dc59a);
+      color: #fff;
+      box-shadow: 2px 3px 6px rgba(93, 197, 154, 0.35), inset -1px -2px 4px rgba(34, 118, 84, 0.28);
+    }
+    .subject-card[data-mode="poetry"].selected {
+      background: linear-gradient(155deg, #fff8e6 0%, #ffebc0 100%);
+      box-shadow:
+        8px 12px 22px rgba(240, 188, 88, 0.4),
+        -4px -4px 12px rgba(255, 255, 255, 0.9),
+        inset -6px -7px 13px rgba(191, 135, 36, 0.24),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.92);
+    }
+    .subject-card[data-mode="poetry"].selected .card-tag {
+      background: linear-gradient(145deg, #ffd786, #f0bc58);
+      color: #fff;
+      box-shadow: 2px 3px 6px rgba(240, 188, 88, 0.38), inset -1px -2px 4px rgba(168, 114, 24, 0.28);
+    }
+
+    /* Clay Start Button */
+    .btn-start {
+      background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent) 100%);
+      color: #ffffff;
+      border: none;
+      padding: 13px 48px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      font-family: inherit;
+      letter-spacing: 2px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-shadow: 0 2px 4px rgba(30, 40, 65, 0.18);
+      box-shadow: var(--clay-btn-shadow);
+      transition: transform 0.14s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow 0.14s, filter 0.14s;
+    }
+    .btn-start:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.03); }
+    .btn-start:active { transform: scale(0.95) translateY(3px); box-shadow: var(--clay-btn-active); }
+
+    /* Input & Choice Area */
+    .action-area { min-height: 64px; }
+    .input-section { display: flex; gap: 12px; }
+    .input-section.hidden, .choices-section.hidden { display: none; }
+
+    #answerInput {
+      flex: 1;
+      background: #f2f4fb;
+      border: none;
+      border-radius: 24px;
+      padding: 14px 20px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      letter-spacing: 1px;
+      box-shadow:
+        6px 8px 16px rgba(145, 158, 190, 0.18),
+        inset 5px 6px 12px rgba(142, 156, 190, 0.34),
+        inset -5px -6px 12px rgba(255, 255, 255, 0.95);
+      transition: box-shadow 0.16s, background 0.16s;
+    }
+    #answerInput:focus {
+      background: #f8faff;
+      box-shadow:
+        0 0 0 3px var(--accent-glow),
+        inset 4px 5px 10px rgba(142, 156, 190, 0.25),
+        inset -4px -5px 10px rgba(255, 255, 255, 0.98);
+    }
+    #answerInput.wrong-flash {
+      background: #ffecee;
+      box-shadow:
+        0 0 0 3px rgba(242, 108, 118, 0.45),
+        inset 4px 5px 10px rgba(201, 66, 78, 0.28),
+        inset -4px -4px 10px rgba(255, 255, 255, 0.9);
+      animation: inputShake 0.26s ease;
+    }
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .btn-submit {
+      background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent) 100%);
+      border: none;
+      color: #ffffff;
+      padding: 0 32px;
+      border-radius: 24px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      font-family: inherit;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-shadow: 0 2px 3px rgba(30, 40, 65, 0.18);
+      box-shadow: var(--clay-btn-shadow);
+      transition: transform 0.12s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow 0.12s;
+    }
+    .btn-submit:hover { transform: translateY(-2px); }
+    .btn-submit:active { transform: scale(0.94) translateY(3px); box-shadow: var(--clay-btn-active); }
+
+    .choices-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #ffffff 0%, #eff2fa 100%);
+      border: none;
+      border-radius: 22px;
+      padding: 12px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.3;
+      box-shadow:
+        6px 9px 18px rgba(136, 150, 186, 0.28),
+        -4px -4px 10px rgba(255, 255, 255, 0.9),
+        inset -5px -6px 11px rgba(148, 162, 196, 0.24),
+        inset 5px 5px 11px rgba(255, 255, 255, 0.95);
+      transition: transform 0.13s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow 0.13s, background 0.13s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(160deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.96) translateY(3px);
+      box-shadow:
+        2px 3px 6px rgba(136, 150, 186, 0.22),
+        inset 4px 5px 10px rgba(142, 156, 190, 0.32),
+        inset -3px -3px 6px rgba(255, 255, 255, 0.72);
+    }
+    .choice-btn .choice-key {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--accent-light), var(--accent));
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        2px 4px 8px var(--accent-glow),
+        inset -2px -3px 5px var(--accent-inset-dark),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.5);
+    }
+    .choice-btn.is-wrong {
+      background: linear-gradient(155deg, #fff0f2 0%, #ffd8dd 100%);
+      color: var(--danger-deep);
+      opacity: 0.72;
+      text-decoration: line-through;
+      box-shadow:
+        inset 4px 4px 9px rgba(196, 68, 80, 0.25),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.75);
+    }
+    .choice-btn.is-wrong .choice-key {
+      background: linear-gradient(145deg, #ff9aa2, var(--danger));
+      box-shadow: inset -2px -2px 4px rgba(176, 44, 56, 0.35), inset 2px 2px 4px rgba(255, 255, 255, 0.45);
+    }
+    .choice-btn.is-correct {
+      background: linear-gradient(155deg, #e7fbf2 0%, #c8f0df 100%);
+      color: #216e4e;
+      box-shadow:
+        6px 10px 18px rgba(88, 194, 149, 0.4),
+        inset -5px -6px 10px rgba(46, 145, 104, 0.26),
+        inset 5px 5px 10px rgba(255, 255, 255, 0.85);
+    }
+    .choice-btn.is-correct .choice-key {
+      background: linear-gradient(145deg, #8de2bd, var(--ok));
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    /* Clay Instructions Card */
+    .instructions {
+      background: linear-gradient(160deg, #ffffff 0%, #f0f3fb 100%);
+      border-radius: 26px;
+      padding: 13px 20px;
+      box-shadow: var(--clay-panel-shadow);
+    }
+    .instructions h3 {
+      color: var(--accent-deep);
+      font-size: 0.98rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .instructions h3::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent-light), var(--accent));
+      box-shadow:
+        2px 3px 6px var(--accent-glow),
+        inset -2px -2px 4px var(--accent-inset-dark),
+        inset 2px 2px 4px rgba(255, 255, 255, 0.65);
+      display: inline-block;
+    }
+    .instructions ol {
+      padding-left: 20px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+      font-weight: 700;
+    }
+    .instructions code {
+      background: #e6ebf7;
+      padding: 1px 6px;
+      border-radius: 8px;
+      color: var(--accent-deep);
+      box-shadow: inset 1px 2px 3px rgba(135, 148, 180, 0.25);
+    }
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #828ba3;
+      margin-top: 2px;
+      line-height: 1.48;
+      font-weight: 700;
+    }
+
+    /* Full-Screen 3D Claymorphism Game Over (Only "太嫩了") */
+    .gameover-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 30% 25%, #ff9ea5 0%, #f16772 52%, #d84b58 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      perspective: 900px;
+      animation: bgFadeIn 0.3s ease-out;
+    }
+    .gameover-fullscreen.hidden { display: none; }
+    @keyframes bgFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .taunt-clay {
+      background: linear-gradient(155deg, #fffaf8 0%, #ffeaec 100%);
+      border-radius: 56px;
+      padding: 24px 52px;
+      box-shadow:
+        0 32px 60px rgba(120, 22, 34, 0.38),
+        0 14px 24px rgba(155, 36, 48, 0.28),
+        inset -14px -16px 26px rgba(235, 142, 152, 0.55),
+        inset 14px 14px 26px rgba(255, 255, 255, 0.98);
+      transform: rotate(-3deg);
+      animation:
+        clayPop 0.62s cubic-bezier(0.22, 1.48, 0.42, 1) forwards,
+        clayFloat 1.5s ease-in-out 0.65s infinite alternate;
+    }
+    .taunt-word {
+      font-size: clamp(4.8rem, 17.5vw, 9.8rem);
+      font-weight: 900;
+      color: #ee4c59;
+      letter-spacing: 0.1em;
+      padding-left: 0.1em;
+      line-height: 1.08;
+      text-align: center;
+      text-shadow:
+        0 4px 0 #ffc7cd,
+        0 9px 18px rgba(185, 45, 58, 0.26);
+    }
+    @keyframes clayPop {
+      0% { opacity: 0; transform: scale(0.18) translateY(40px) rotate(-14deg); }
+      55% { opacity: 1; transform: scale(1.16) translateY(-10px) rotate(2.5deg); }
+      76% { transform: scale(0.95) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+    }
+    @keyframes clayFloat {
+      0% { transform: scale(1) translateY(0) rotate(-3deg); }
+      100% { transform: scale(1.04) translateY(-8px) rotate(1.5deg); }
+    }
+    .replay-icon-btn {
+      margin-top: 46px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(155deg, #fffdfd 0%, #ffe6e9 100%);
+      border: none;
+      color: #e64654;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow:
+        10px 14px 26px rgba(120, 22, 34, 0.34),
+        inset -7px -8px 14px rgba(235, 138, 148, 0.5),
+        inset 7px 7px 14px rgba(255, 255, 255, 0.98);
+      transition: transform 0.16s cubic-bezier(0.3, 1.45, 0.5, 1);
+      opacity: 0;
+      animation: fadeInIcon 0.35s ease 0.65s forwards;
+    }
+    .replay-icon-btn:hover { transform: scale(1.12) rotate(-25deg); }
+    .replay-icon-btn:active { transform: scale(0.92); }
+    @keyframes fadeInIcon { to { opacity: 1; } }
+
+    @media (max-width: 580px) {
+      .scoreboard { grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 9px 10px; }
+      .btn-switch { grid-column: span 4; }
+      .subject-grid { grid-template-columns: 1fr; }
+      .choices-section { grid-template-columns: 1fr; }
+      .taunt-clay { padding: 16px 30px; border-radius: 38px; }
+    }
+  </style>
+</head>
+<body data-subject="math">
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <main id="mainContainer">
+    <header>
+      <span class="sub-title">慈濟大學 經營管理學系 好玩實驗室 期末專題版</span>
+      <h1 id="pageTitle">知識快手：綜合挑戰版</h1>
+      <p class="version" id="subjectSubtitle">數學高階運算 &middot; 歷史問答 &middot; 英文單字 &middot; 唐詩接龍</p>
+    </header>
+
+    <div class="scoreboard">
+      <div class="stat-pill">
+        <div class="stat-label">分數</div>
+        <div class="stat-val" id="scoreVal">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">等級</div>
+        <div class="stat-val" id="levelVal">1</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">觸線次數</div>
+        <div class="stat-val danger" id="strikesVal">0 / 5</div>
+        <div class="strike-dots" id="strikeDots" aria-hidden="true">
+          <span class="strike-dot"></span>
+          <span class="strike-dot"></span>
+          <span class="strike-dot"></span>
+          <span class="strike-dot"></span>
+          <span class="strike-dot"></span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">本科最高</div>
+        <div class="stat-val" id="highScoreVal">0</div>
+      </div>
+      <button class="btn-switch" id="switchModeBtn">切換科目</button>
+    </div>
+
+    <div class="game-container">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="startOverlay">
+        <h2>選一科開始挑戰吧！</h2>
+        <p class="intro-desc">每一科都有固定難度，在軟 Q 黏土題目卡碰到紅線之前答對就能得分！</p>
+        <div class="subject-grid" id="subjectGrid">
+          <button class="subject-card selected" data-mode="math">
+            <div class="card-top">
+              <span class="card-title"><span class="card-badge">+</span>數學運算</span>
+              <span class="card-tag">輸入</span>
+            </div>
+            <span class="card-desc">根號、次方、括號與除法混合心算，答案都是正整數。</span>
+          </button>
+          <button class="subject-card" data-mode="history">
+            <div class="card-top">
+              <span class="card-title"><span class="card-badge">史</span>歷史問答</span>
+              <span class="card-tag">選擇</span>
+            </div>
+            <span class="card-desc">台灣史、中國史與世界史綜合題，適中難度四選一。</span>
+          </button>
+          <button class="subject-card" data-mode="english">
+            <div class="card-top">
+              <span class="card-title"><span class="card-badge">A</span>英文單字</span>
+              <span class="card-tag">輸入</span>
+            </div>
+            <span class="card-desc">看中文意思與字首字數提示，拼出正確的英文單字。</span>
+          </button>
+          <button class="subject-card" data-mode="poetry">
+            <div class="card-top">
+              <span class="card-title"><span class="card-badge">詩</span>唐詩接龍</span>
+              <span class="card-tag">選擇</span>
+            </div>
+            <span class="card-desc">讀一句經典五言或七言唐詩，選出正確的下一句。</span>
+          </button>
+        </div>
+        <button class="btn-start" id="startBtn">開始挑戰</button>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <div class="input-section" id="inputSection">
+        <input type="text" id="answerInput" placeholder="輸入整數答案後按 Enter 送出" autocomplete="off" autocapitalize="off" spellcheck="false" disabled />
+        <button class="btn-submit" id="submitBtn">送出</button>
+      </div>
+      <div class="choices-section hidden" id="choicesSection">
+        <button class="choice-btn" data-idx="0"><span class="choice-key">A</span><span class="choice-text">—</span></button>
+        <button class="choice-btn" data-idx="1"><span class="choice-key">B</span><span class="choice-text">—</span></button>
+        <button class="choice-btn" data-idx="2"><span class="choice-key">C</span><span class="choice-text">—</span></button>
+        <button class="choice-btn" data-idx="3"><span class="choice-key">D</span><span class="choice-text">—</span></button>
+      </div>
+    </div>
+
+    <section class="instructions">
+      <h3 id="instructionTitle">玩法說明</h3>
+      <ol id="instructionList"></ol>
+    </section>
+
+    <footer>
+      本遊戲改編自 P134 英打快手 &middot; 慈濟大學經營管理學系<br>
+      &copy; Knowledge Blaster &middot; Clay Edition
+    </footer>
+  </main>
+
+  <div class="gameover-fullscreen hidden" id="gameOverOverlay">
+    <div class="taunt-clay">
+      <div class="taunt-word">太嫩了</div>
+    </div>
+    <button class="replay-icon-btn" id="restartBtn" aria-label="Restart">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    class SoundFx {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playCorrect() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 783.99].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.2, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.26);
+        });
+      }
+      playWrong() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.14);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+      playWarning() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.24);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.27);
+      }
+      playGameOver() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [392, 349.23, 329.63, 246.94];
+        notes.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const t = now + idx * 0.12;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          if (idx === notes.length - 1) osc.frequency.linearRampToValueAtTime(165, t + 0.36);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 3 ? 0.44 : 0.15));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + (idx === 3 ? 0.46 : 0.16));
+        });
+      }
+    }
+
+    const SUBJECT_META = {
+      math: {
+        name: '數學運算',
+        subtitle: '高階複合心算 &middot; 自行輸入整數作答',
+        accent: '#6aa6f8',
+        light: '#a4cbff',
+        deep: '#4378c9',
+        cardTint: '#edf5ff',
+        cardEdge: 'rgba(67, 120, 201, 0.26)',
+        skyTop: '#dfebff',
+        skyBottom: '#f2f6ff',
+        isChoice: false,
+        instructions: [
+          '題目卡片包含除法、開根號、次方與括號算式，答案都是<strong>正整數</strong>。',
+          '記得「先括號、根號與次方，再乘除，後加減」，輸入答案後按 <strong>Enter</strong> 送出。',
+          '畫面同時有多張卡片時，答對會先消除最靠近底部紅線的那一張。',
+          '每得到 5 分升一級，掉落速度會稍微變快；碰紅線 5 次就結束遊戲！'
+        ]
+      },
+      history: {
+        name: '歷史問答',
+        subtitle: '中外歷史適中題庫 &middot; 四選一選擇題',
+        accent: '#f38c77',
+        light: '#ffb9aa',
+        deep: '#c75c47',
+        cardTint: '#fff2ee',
+        cardEdge: 'rgba(199, 92, 71, 0.24)',
+        skyTop: '#f5e8ef',
+        skyBottom: '#fff5f2',
+        isChoice: true,
+        instructions: [
+          '每次落下一張歷史問答卡，在卡片碰到底部紅線前選出正確答案。',
+          '可以直接點擊選項，或按鍵盤 <strong>1～4</strong>／<strong>A～D</strong> 快速作答。',
+          '選錯的按鈕會變紅劃掉，卡片也會稍微加速，趕快再選一次！',
+          '每得到 5 分升一級，掉落速度會稍微變快；碰紅線 5 次就結束遊戲！'
+        ]
+      },
+      english: {
+        name: '英文單字',
+        subtitle: '實用英語拼字挑戰 &middot; 自行輸入英文單字',
+        accent: '#5dc59a',
+        light: '#9be8c7',
+        deep: '#328f68',
+        cardTint: '#ecfaf3',
+        cardEdge: 'rgba(50, 143, 104, 0.25)',
+        skyTop: '#e0f3f0',
+        skyBottom: '#f2fbf7',
+        isChoice: false,
+        instructions: [
+          '卡片會顯示中文意思、詞性，以及字首與字母數提示（例如 <code>l _ _ _ _ _ _ (7字母)</code>）。',
+          '請切換成<strong>英文輸入法</strong>，拼好單字（大小寫都行）後按 <strong>Enter</strong> 送出。',
+          '畫面同時有多張單字卡時，答對會先消除最靠近底部紅線的那一張。',
+          '每得到 5 分升一級，掉落速度會稍微變快；碰紅線 5 次就結束遊戲！'
+        ]
+      },
+      poetry: {
+        name: '唐詩接龍',
+        subtitle: '經典五言七言唐詩 &middot; 四選一接出下一句',
+        accent: '#f0bc58',
+        light: '#ffe09c',
+        deep: '#bf8724',
+        cardTint: '#fff9ea',
+        cardEdge: 'rgba(191, 135, 36, 0.26)',
+        skyTop: '#f3edfa',
+        skyBottom: '#fffaf0',
+        isChoice: true,
+        instructions: [
+          '卡片會出現一句唐詩與篇名作者，請選出正確的<strong>下一句</strong>。',
+          '可以直接點擊選項，或按鍵盤 <strong>1～4</strong>／<strong>A～D</strong> 快速作答。',
+          '選錯的按鈕會變紅劃掉，詩卡也會稍微加速，趕快再選一次！',
+          '每得到 5 分升一級，掉落速度會稍微變快；碰紅線 5 次就結束遊戲！'
+        ]
+      }
+    };
+
+    const HISTORY_BANK = [
+      { q: '台灣史上第一個建立漢人政權的是誰？', a: '鄭成功', o: ['鄭成功', '施琅', '劉銘傳', '沈葆楨'] },
+      { q: '簽訂後將台灣割讓給日本的條約是？', a: '馬關條約', o: ['馬關條約', '南京條約', '辛丑條約', '北京條約'] },
+      { q: '清代台灣省首任巡撫是誰？', a: '劉銘傳', o: ['劉銘傳', '沈葆楨', '丁日昌', '邵友濂'] },
+      { q: '1624年荷蘭人在今日台南建立的據點是？', a: '熱蘭遮城', o: ['熱蘭遮城', '紅毛城', '聖多明哥城', '億載金城'] },
+      { q: '西班牙人曾在台灣北部何處修築聖多明哥城？', a: '淡水', o: ['淡水', '安平', '鹿港', '打狗'] },
+      { q: '台灣日治時期主持興建嘉南大圳的工程師是？', a: '八田與一', o: ['八田與一', '後藤新平', '兒玉源太郎', '樺山資紀'] },
+      { q: '1930年南投霧社抗日事件的領袖是？', a: '莫那\u00b7魯道', o: ['莫那\u00b7魯道', '余清芳', '羅福星', '林爽文'] },
+      { q: '結束中國兩千多年帝制、建立中華民國的是？', a: '辛亥革命', o: ['辛亥革命', '戊戌變法', '太平天國', '義和團運動'] },
+      { q: '秦始皇統一六國後，推行全國統一的貨幣是？', a: '半兩錢', o: ['半兩錢', '五銖錢', '交子', '開元通寶'] },
+      { q: '中國歷史上唯一的女皇帝是誰？', a: '武則天', o: ['武則天', '慈禧太后', '呂后', '楊貴妃'] },
+      { q: '漢武帝派誰出使西域，開通絲綢之路？', a: '張騫', o: ['張騫', '班超', '鄭和', '玄奘'] },
+      { q: '撰寫中國第一部紀傳體通史《史記》的是？', a: '司馬遷', o: ['司馬遷', '司馬光', '班固', '陳壽'] },
+      { q: '北宋時期出現的世界最早紙幣稱作什麼？', a: '交子', o: ['交子', '飛錢', '寶鈔', '銀票'] },
+      { q: '明成祖時期率領船隊七下西洋的航海家是？', a: '鄭和', o: ['鄭和', '戚繼光', '岳飛', '張居正'] },
+      { q: '清朝因虎門銷煙而引發的中英戰爭是？', a: '鴉片戰爭', o: ['鴉片戰爭', '甲午戰爭', '八國聯軍', '英法聯軍'] },
+      { q: '歐洲「文藝復興」最早發源於哪個國家？', a: '義大利', o: ['義大利', '法國', '英國', '德國'] },
+      { q: '18世紀「工業革命」最早從哪個國家開始？', a: '英國', o: ['英國', '美國', '德國', '法國'] },
+      { q: '1492年橫渡大西洋抵達美洲的航海家是？', a: '哥倫布', o: ['哥倫布', '麥哲倫', '達伽馬', '庫克'] },
+      { q: '1789年法國大革命爆發時，民眾攻佔了哪座監獄？', a: '巴士底監獄', o: ['巴士底監獄', '倫敦塔', '凡爾賽宮', '羅浮宮'] },
+      { q: '美國發表《獨立宣言》是在西元哪一年？', a: '1776年', o: ['1776年', '1789年', '1861年', '1492年'] },
+      { q: '北宋發明泥活字印刷術的工匠是誰？', a: '畢昇', o: ['畢昇', '蔡倫', '張衡', '祖沖之'] },
+      { q: '東漢時期改進造紙術的歷史人物是？', a: '蔡倫', o: ['蔡倫', '畢昇', '華佗', '張仲景'] },
+      { q: '古代兩河流域《漢摩拉比法典》使用什麼文字？', a: '楔形文字', o: ['楔形文字', '象形文字', '甲骨文', '拉丁文'] },
+      { q: '結束日本江戶幕府鎖國、推動現代化改革的是？', a: '明治維新', o: ['明治維新', '大化革新', '關原之戰', '安政條約'] },
+      { q: '提出「地動說」（日心說）的波蘭天文學家是？', a: '哥白尼', o: ['哥白尼', '伽利略', '牛頓', '克卜勒'] },
+      { q: '第一次世界大戰結束後簽署的對德和約是？', a: '凡爾賽條約', o: ['凡爾賽條約', '雅爾達協定', '維也納會議', '慕尼黑協定'] },
+      { q: '日治初期主導台灣土地調查與衛生改革的是？', a: '後藤新平', o: ['後藤新平', '八田與一', '兒玉源太郎', '明石元二郎'] },
+      { q: '以「貞觀之治」聞名的唐朝皇帝是？', a: '唐太宗', o: ['唐太宗', '唐玄宗', '唐高祖', '唐高宗'] }
+    ];
+
+    const ENGLISH_BANK = [
+      { w: 'airport', zh: '機場', pos: 'n.' },
+      { w: 'balance', zh: '平衡', pos: 'n./v.' },
+      { w: 'believe', zh: '相信', pos: 'v.' },
+      { w: 'borrow', zh: '借入', pos: 'v.' },
+      { w: 'brave', zh: '勇敢的', pos: 'adj.' },
+      { w: 'bridge', zh: '橋樑', pos: 'n.' },
+      { w: 'calendar', zh: '行事曆', pos: 'n.' },
+      { w: 'century', zh: '世紀', pos: 'n.' },
+      { w: 'choice', zh: '選擇', pos: 'n.' },
+      { w: 'climate', zh: '氣候', pos: 'n.' },
+      { w: 'compare', zh: '比較', pos: 'v.' },
+      { w: 'culture', zh: '文化', pos: 'n.' },
+      { w: 'decide', zh: '決定', pos: 'v.' },
+      { w: 'develop', zh: '發展', pos: 'v.' },
+      { w: 'energy', zh: '能量', pos: 'n.' },
+      { w: 'example', zh: '例子', pos: 'n.' },
+      { w: 'famous', zh: '有名的', pos: 'adj.' },
+      { w: 'foreign', zh: '外國的', pos: 'adj.' },
+      { w: 'future', zh: '未來', pos: 'n.' },
+      { w: 'habit', zh: '習慣', pos: 'n.' },
+      { w: 'health', zh: '健康', pos: 'n.' },
+      { w: 'history', zh: '歷史', pos: 'n.' },
+      { w: 'honest', zh: '誠實的', pos: 'adj.' },
+      { w: 'improve', zh: '改善', pos: 'v.' },
+      { w: 'island', zh: '島嶼', pos: 'n.' },
+      { w: 'journey', zh: '旅程', pos: 'n.' },
+      { w: 'library', zh: '圖書館', pos: 'n.' },
+      { w: 'machine', zh: '機器', pos: 'n.' },
+      { w: 'memory', zh: '記憶', pos: 'n.' },
+      { w: 'minute', zh: '分鐘', pos: 'n.' },
+      { w: 'nature', zh: '自然', pos: 'n.' },
+      { w: 'notice', zh: '注意到', pos: 'v.' },
+      { w: 'patient', zh: '有耐心的', pos: 'adj.' },
+      { w: 'pocket', zh: '口袋', pos: 'n.' },
+      { w: 'prepare', zh: '準備', pos: 'v.' },
+      { w: 'protect', zh: '保護', pos: 'v.' },
+      { w: 'reason', zh: '理由', pos: 'n.' },
+      { w: 'respect', zh: '尊重', pos: 'v./n.' },
+      { w: 'science', zh: '科學', pos: 'n.' },
+      { w: 'season', zh: '季節', pos: 'n.' },
+      { w: 'secret', zh: '秘密', pos: 'n.' },
+      { w: 'should', zh: '應該', pos: 'aux.' },
+      { w: 'smooth', zh: '平滑的', pos: 'adj.' },
+      { w: 'special', zh: '特別的', pos: 'adj.' },
+      { w: 'success', zh: '成功', pos: 'n.' },
+      { w: 'ticket', zh: '票券', pos: 'n.' },
+      { w: 'weather', zh: '天氣', pos: 'n.' },
+      { w: 'window', zh: '窗戶', pos: 'n.' }
+    ];
+
+    const POETRY_BANK = [
+      { q: '床前明月光', a: '疑是地上霜', meta: '《靜夜思》李白', len: 5 },
+      { q: '舉頭望明月', a: '低頭思故鄉', meta: '《靜夜思》李白', len: 5 },
+      { q: '春眠不覺曉', a: '處處聞啼鳥', meta: '《春曉》孟浩然', len: 5 },
+      { q: '夜來風雨聲', a: '花落知多少', meta: '《春曉》孟浩然', len: 5 },
+      { q: '白日依山盡', a: '黃河入海流', meta: '《登鸛雀樓》王之渙', len: 5 },
+      { q: '欲窮千里目', a: '更上一層樓', meta: '《登鸛雀樓》王之渙', len: 5 },
+      { q: '紅豆生南國', a: '春來發幾枝', meta: '《相思》王維', len: 5 },
+      { q: '願君多採擷', a: '此物最相思', meta: '《相思》王維', len: 5 },
+      { q: '鋤禾日當午', a: '汗滴禾下土', meta: '《憫農》李紳', len: 5 },
+      { q: '誰知盤中飧', a: '粒粒皆辛苦', meta: '《憫農》李紳', len: 5 },
+      { q: '松下問童子', a: '言師採藥去', meta: '《尋隱者不遇》賈島', len: 5 },
+      { q: '只在此山中', a: '雲深不知處', meta: '《尋隱者不遇》賈島', len: 5 },
+      { q: '千山鳥飛絕', a: '萬徑人蹤滅', meta: '《江雪》柳宗元', len: 5 },
+      { q: '孤舟蓑笠翁', a: '獨釣寒江雪', meta: '《江雪》柳宗元', len: 5 },
+      { q: '空山不見人', a: '但聞人語響', meta: '《鹿柴》王維', len: 5 },
+      { q: '慈母手中線', a: '遊子身上衣', meta: '《遊子吟》孟郊', len: 5 },
+      { q: '臨行密密縫', a: '意恐遲遲歸', meta: '《遊子吟》孟郊', len: 5 },
+      { q: '誰言寸草心', a: '報得三春暉', meta: '《遊子吟》孟郊', len: 5 },
+      { q: '野火燒不盡', a: '春風吹又生', meta: '《賦得古原草送別》白居易', len: 5 },
+      { q: '海內存知己', a: '天涯若比鄰', meta: '《送杜少府之任蜀州》王勃', len: 5 },
+      { q: '舉杯邀明月', a: '對影成三人', meta: '《月下獨酌》李白', len: 5 },
+      { q: '朝辭白帝彩雲間', a: '千里江陵一日還', meta: '《早發白帝城》李白', len: 7 },
+      { q: '兩岸猿聲啼不住', a: '輕舟已過萬重山', meta: '《早發白帝城》李白', len: 7 },
+      { q: '月落烏啼霜滿天', a: '江楓漁火對愁眠', meta: '《楓橋夜泊》張繼', len: 7 },
+      { q: '姑蘇城外寒山寺', a: '夜半鐘聲到客船', meta: '《楓橋夜泊》張繼', len: 7 },
+      { q: '兩個黃鸝鳴翠柳', a: '一行白鷺上青天', meta: '《絕句》杜甫', len: 7 },
+      { q: '窗含西嶺千秋雪', a: '門泊東吳萬里船', meta: '《絕句》杜甫', len: 7 },
+      { q: '獨在異鄉為異客', a: '每逢佳節倍思親', meta: '《九月九日憶山東兄弟》王維', len: 7 },
+      { q: '遙知兄弟登高處', a: '遍插茱萸少一人', meta: '《九月九日憶山東兄弟》王維', len: 7 },
+      { q: '渭城朝雨浥輕塵', a: '客舍青青柳色新', meta: '《送元二使安西》王維', len: 7 },
+      { q: '勸君更盡一杯酒', a: '西出陽關無故人', meta: '《送元二使安西》王維', len: 7 },
+      { q: '少小離家老大回', a: '鄉音無改鬢毛衰', meta: '《回鄉偶書》賀知章', len: 7 },
+      { q: '遠上寒山石徑斜', a: '白雲生處有人家', meta: '《山行》杜牧', len: 7 },
+      { q: '停車坐愛楓林晚', a: '霜葉紅於二月花', meta: '《山行》杜牧', len: 7 },
+      { q: '故人西辭黃鶴樓', a: '煙花三月下揚州', meta: '《黃鶴樓送孟浩然之廣陵》李白', len: 7 },
+      { q: '孤帆遠影碧空盡', a: '惟見長江天際流', meta: '《黃鶴樓送孟浩然之廣陵》李白', len: 7 },
+      { q: '清明時節雨紛紛', a: '路上行人欲斷魂', meta: '《清明》杜牧', len: 7 },
+      { q: '桃花潭水深千尺', a: '不及汪倫送我情', meta: '《贈汪倫》李白', len: 7 },
+      { q: '黃河遠上白雲間', a: '一片孤城萬仞山', meta: '《涼州詞》王之渙', len: 7 },
+      { q: '羌笛何須怨楊柳', a: '春風不度玉門關', meta: '《涼州詞》王之渙', len: 7 }
+    ];
+
+    const mainContainer = document.getElementById('mainContainer');
+    const subjectSubtitle = document.getElementById('subjectSubtitle');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreValEl = document.getElementById('scoreVal');
+    const levelValEl = document.getElementById('levelVal');
+    const strikesValEl = document.getElementById('strikesVal');
+    const strikeDots = Array.from(document.querySelectorAll('#strikeDots .strike-dot'));
+    const highScoreValEl = document.getElementById('highScoreVal');
+    const switchModeBtn = document.getElementById('switchModeBtn');
+    const startOverlay = document.getElementById('startOverlay');
+    const startBtn = document.getElementById('startBtn');
+    const inputSection = document.getElementById('inputSection');
+    const choicesSection = document.getElementById('choicesSection');
+    const choiceBtns = Array.from(choicesSection.querySelectorAll('.choice-btn'));
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const instructionTitle = document.getElementById('instructionTitle');
+    const instructionList = document.getElementById('instructionList');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const restartBtn = document.getElementById('restartBtn');
+
+    const sfx = new SoundFx();
+    const SYM_SQRT = '\u221a', SYM_DIV = '\u00f7', SYM_MUL = '\u00d7', SYM_SUP2 = '\u00b2', SYM_SUP3 = '\u00b3';
+    const FONT_UI = '"jf open 粉圓 2.0", "Huninn", "PingFang TC", "Microsoft JhengHei UI", "Rounded Mplus 1c", "Trebuchet MS", sans-serif';
+
+    let viewW = 740, viewH = 420;
+    let selectedMode = 'math';
+    let score = 0, level = 1, strikes = 0, isPlaying = false;
+    let problems = [], particles = [], beams = [];
+    let spawnTimer = 0, animFrameId = null, pendingSpawnTimerId = null, gameOverTimestamp = 0;
+    let historyQueue = [], englishQueue = [], poetryQueue = [];
+    let currentChoiceTarget = null, choiceLock = false;
+    let mascotBounce = 0, mascotShock = 0;
+
+    const clouds = [
+      { x: 0.14, y: 0.19, scale: 0.96, speed: 0.00016 },
+      { x: 0.56, y: 0.12, scale: 0.78, speed: 0.00012 },
+      { x: 0.86, y: 0.27, scale: 0.84, speed: 0.00014 }
+    ];
+
+    function getHighScore(mode) {
+      return parseInt(localStorage.getItem(`knowledge_blaster_hs_${mode}`) || '0', 10);
+    }
+    function setHighScore(mode, val) {
+      localStorage.setItem(`knowledge_blaster_hs_${mode}`, String(val));
+    }
+
+    function updateStrikesUI(count) {
+      strikesValEl.textContent = `${count} / 5`;
+      strikeDots.forEach((dot, i) => dot.classList.toggle('used', i < count));
+    }
+
+    function applySubjectTheme(mode) {
+      selectedMode = mode;
+      document.body.setAttribute('data-subject', mode);
+      const meta = SUBJECT_META[mode];
+      subjectSubtitle.innerHTML = meta.subtitle;
+      highScoreValEl.textContent = getHighScore(mode);
+      instructionTitle.textContent = `玩法說明（${meta.name}）`;
+      instructionList.innerHTML = meta.instructions.map(t => `<li>${t}</li>`).join('');
+
+      if (meta.isChoice) {
+        inputSection.classList.add('hidden');
+        choicesSection.classList.remove('hidden');
+        resetChoiceButtons(true);
+      } else {
+        choicesSection.classList.add('hidden');
+        inputSection.classList.remove('hidden');
+        if (mode === 'math') {
+          answerInput.setAttribute('inputmode', 'numeric');
+          answerInput.placeholder = '輸入整數答案後按 Enter 送出';
+        } else {
+          answerInput.setAttribute('inputmode', 'text');
+          answerInput.placeholder = '切換英文輸入法，拼出單字後按 Enter';
+        }
+      }
+      drawBackground();
+    }
+
+    function resetChoiceButtons(disableAll = true) {
+      choiceBtns.forEach(btn => {
+        btn.disabled = disableAll;
+        btn.classList.remove('is-wrong', 'is-correct');
+        btn.querySelector('.choice-text').textContent = disableAll ? '—' : '';
+      });
+    }
+
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      viewW = parent.clientWidth || 720;
+      viewH = parent.clientHeight || 420;
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!isPlaying) drawBackground();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawRoundRect(context, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.lineTo(x + width - r, y);
+      context.quadraticCurveTo(x + width, y, x + width, y + r);
+      context.lineTo(x + width, y + height - r);
+      context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      context.lineTo(x + r, y + height);
+      context.quadraticCurveTo(x, y + height, x, y + height - r);
+      context.lineTo(x, y + r);
+      context.quadraticCurveTo(x, y, x + r, y);
+      context.closePath();
+    }
+
+    function drawClaySphere(cx, cy, r, lightCol, midCol, darkCol) {
+      const g = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.34, r * 0.1, cx, cy, r);
+      g.addColorStop(0, lightCol);
+      g.addColorStop(0.65, midCol);
+      g.addColorStop(1, darkCol);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Matte glossy clay highlight dot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.32, cy - r * 0.34, r * 0.24, r * 0.15, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function wrapChineseText(context, text, maxWidth) {
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const test = line + ch;
+        if (context.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function nextFromDeck(queue, sourceArr) {
+      if (queue.length === 0) queue.push(...shuffle(sourceArr));
+      return queue.pop();
+    }
+
+    function generateMathProblem() {
+      const type = randInt(1, 6);
+      let text = '', answer = 0;
+      if (type === 1) {
+        const r = randInt(4, 15), d = randInt(3, 12), q = randInt(3, 12);
+        const sub = randInt(1, Math.min(18, r + q - 2));
+        text = `${SYM_SQRT}${r * r} + ${d * q} ${SYM_DIV} ${d} - ${sub}`;
+        answer = r + q - sub;
+      } else if (type === 2) {
+        const d = randInt(3, 9), q = randInt(4, 12), prod = d * q;
+        const a = randInt(5, prod - 5), b = prod - a, r = randInt(2, 14);
+        text = `(${a} + ${b}) ${SYM_DIV} ${d} + ${SYM_SQRT}${r * r}`;
+        answer = q + r;
+      } else if (type === 3) {
+        const base = randInt(2, 6), exp = base <= 3 ? 3 : 2;
+        const powVal = Math.pow(base, exp);
+        const sup = exp === 3 ? SYM_SUP3 : SYM_SUP2;
+        const r = randInt(3, 15), d = randInt(2, 9);
+        const q = randInt(2, Math.min(10, powVal + r - 2));
+        text = `${base}${sup} + ${SYM_SQRT}${r * r} - ${d * q} ${SYM_DIV} ${d}`;
+        answer = powVal + r - q;
+      } else if (type === 4) {
+        const r = randInt(2, 12), a = randInt(1, 8), m = randInt(2, 5);
+        text = `(${SYM_SQRT}${r * r} + ${a}) ${SYM_MUL} ${m}`;
+        answer = (r + a) * m;
+      } else if (type === 5) {
+        const base = randInt(5, 12), powVal = base * base;
+        const d = randInt(2, 9), q = randInt(2, 12), extra = randInt(1, 12);
+        text = `${base}${SYM_SUP2} - ${d * q} ${SYM_DIV} ${d} + ${extra}`;
+        answer = powVal - q + extra;
+      } else {
+        const r = randInt(2, 10), sq = r * r, m = randInt(2, 6), extra = randInt(2, 15);
+        text = `${SYM_SQRT}(${sq * m} ${SYM_DIV} ${m}) + ${extra}`;
+        answer = r + extra;
+      }
+
+      ctx.font = `900 19px ${FONT_UI}`;
+      const w = Math.max(158, Math.min(viewW - 44, ctx.measureText(text).width + 48));
+      const h = 50;
+      const x = w / 2 + 20 + Math.random() * Math.max(10, viewW - w - 40);
+      return { kind: 'math', lines: [text], subText: '', answer: String(answer), x, y: -h / 2 - 8, w, h, speed: 0.38 + (level - 1) * 0.09 };
+    }
+
+    function generateEnglishProblem() {
+      let item = null;
+      const activeWords = new Set(problems.map(p => p.answer));
+      for (let tries = 0; tries < 10; tries++) {
+        const candidate = nextFromDeck(englishQueue, ENGLISH_BANK);
+        if (!activeWords.has(candidate.w)) { item = candidate; break; }
+      }
+      if (!item) item = nextFromDeck(englishQueue, ENGLISH_BANK);
+
+      const mainLine = `${item.zh} (${item.pos})`;
+      const blanks = Array(item.w.length - 1).fill('_').join(' ');
+      const hintLine = `${item.w[0]} ${blanks}  (${item.w.length}字母)`;
+
+      ctx.font = `900 18px ${FONT_UI}`;
+      const mainW = ctx.measureText(mainLine).width;
+      ctx.font = '700 13px "Consolas", "Courier New", monospace';
+      const subW = ctx.measureText(hintLine).width;
+      const w = Math.max(180, Math.min(viewW - 40, Math.max(mainW, subW) + 46));
+      const h = 64;
+      const x = w / 2 + 20 + Math.random() * Math.max(10, viewW - w - 40);
+      return { kind: 'english', lines: [mainLine], subText: hintLine, answer: item.w.toLowerCase(), x, y: -h / 2 - 8, w, h, speed: 0.42 + (level - 1) * 0.09 };
+    }
+
+    function generateHistoryProblem() {
+      const item = nextFromDeck(historyQueue, HISTORY_BANK);
+      const maxCardW = Math.min(viewW - 48, 430);
+      ctx.font = `900 17px ${FONT_UI}`;
+      const lines = wrapChineseText(ctx, item.q, maxCardW - 44);
+      const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+      const w = Math.max(226, Math.min(maxCardW, widest + 46));
+      const h = lines.length * 25 + 32;
+      const x = w / 2 + 22 + Math.random() * Math.max(10, viewW - w - 44);
+      return { kind: 'history', lines, subText: '', answer: item.a, options: shuffle(item.o), x, y: -h / 2 - 8, w, h, speed: 0.46 + (level - 1) * 0.09 };
+    }
+
+    function generatePoetryProblem() {
+      const item = nextFromDeck(poetryQueue, POETRY_BANK);
+      const distractorPool = [];
+      const seen = new Set([item.a]);
+      for (const c of shuffle(POETRY_BANK)) {
+        if (c.len === item.len && c.meta !== item.meta && !seen.has(c.a)) {
+          seen.add(c.a);
+          distractorPool.push(c.a);
+          if (distractorPool.length === 3) break;
+        }
+      }
+      const options = shuffle([item.a, ...distractorPool]);
+      ctx.font = `900 22px ${FONT_UI}`;
+      const mainW = ctx.measureText(item.q).width;
+      const w = Math.max(230, Math.min(viewW - 44, mainW + 62));
+      const h = 72;
+      const x = w / 2 + 22 + Math.random() * Math.max(10, viewW - w - 44);
+      return { kind: 'poetry', lines: [item.q], subText: item.meta, answer: item.a, options, x, y: -h / 2 - 8, w, h, speed: 0.48 + (level - 1) * 0.1 };
+    }
+
+    function spawnProblem() {
+      let p = null;
+      if (selectedMode === 'math') p = generateMathProblem();
+      else if (selectedMode === 'english') p = generateEnglishProblem();
+      else if (selectedMode === 'history') p = generateHistoryProblem();
+      else p = generatePoetryProblem();
+
+      problems.push(p);
+      if (SUBJECT_META[selectedMode].isChoice) bindChoiceTarget(p);
+    }
+
+    function bindChoiceTarget(problem) {
+      currentChoiceTarget = problem;
+      choiceLock = false;
+      choiceBtns.forEach((btn, i) => {
+        btn.disabled = false;
+        btn.classList.remove('is-wrong', 'is-correct');
+        btn.querySelector('.choice-text').textContent = problem.options[i];
+      });
+    }
+
+    function createClayBeadBurst(x, y, mainColor) {
+      const palette = [
+        { l: '#fff4d6', m: '#ffd166', d: '#cc9727' },
+        { l: '#ffd6dc', m: '#ff8f9c', d: '#c95664' },
+        { l: '#d8f4ff', m: '#7cc6f8', d: '#488cc0' },
+        { l: '#daf7e9', m: '#74d1a6', d: '#3f9970' },
+        { l: '#ffffff', m: mainColor, d: SUBJECT_META[selectedMode].deep }
+      ];
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const speed = Math.random() * 3.8 + 1.5;
+        const pal = palette[randInt(0, palette.length - 1)];
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.1,
+          r: randInt(5, 9),
+          life: 1,
+          decay: Math.random() * 0.022 + 0.022,
+          pal
+        });
+      }
+    }
+
+    function addBeam(targetX, targetY) {
+      beams.push({
+        startX: viewW / 2,
+        startY: viewH - 36,
+        targetX,
+        targetY,
+        life: 1
+      });
+    }
+
+    function addScoreAndLevel() {
+      score += 1;
+      scoreValEl.textContent = score;
+      const hs = getHighScore(selectedMode);
+      if (score > hs) {
+        setHighScore(selectedMode, score);
+        highScoreValEl.textContent = score;
+      }
+      const newLevel = Math.floor(score / 5) + 1;
+      if (newLevel !== level) {
+        level = newLevel;
+        levelValEl.textContent = level;
+      }
+    }
+
+    function submitTypedAnswer() {
+      if (!isPlaying || SUBJECT_META[selectedMode].isChoice) return;
+      const raw = answerInput.value.trim();
+      if (!raw) return;
+
+      const normalized = selectedMode === 'math'
+        ? String(parseInt(raw, 10))
+        : raw.toLowerCase();
+
+      if (selectedMode === 'math' && normalized === 'NaN') return;
+
+      let matchedIdx = -1, maxY = -999;
+      for (let i = 0; i < problems.length; i++) {
+        if (problems[i].answer === normalized && problems[i].y > maxY) {
+          maxY = problems[i].y;
+          matchedIdx = i;
+        }
+      }
+
+      if (matchedIdx !== -1) {
+        const target = problems[matchedIdx];
+        addBeam(target.x, target.y);
+        createClayBeadBurst(target.x, target.y, SUBJECT_META[selectedMode].accent);
+        mascotBounce = 1;
+        sfx.playCorrect();
+        problems.splice(matchedIdx, 1);
+        addScoreAndLevel();
+        answerInput.value = '';
+        if (problems.length === 0) spawnTimer = 190;
+      } else {
+        sfx.playWrong();
+        mascotShock = 18;
+        answerInput.classList.remove('wrong-flash');
+        void answerInput.offsetWidth;
+        answerInput.classList.add('wrong-flash');
+        answerInput.value = '';
+      }
+    }
+
+    function handleChoice(idx) {
+      if (!isPlaying || !SUBJECT_META[selectedMode].isChoice || !currentChoiceTarget || choiceLock) return;
+      const btn = choiceBtns[idx];
+      if (!btn || btn.disabled) return;
+      btn.blur();
+
+      if (currentChoiceTarget.options[idx] === currentChoiceTarget.answer) {
+        choiceLock = true;
+        btn.classList.add('is-correct');
+        const target = currentChoiceTarget;
+        addBeam(target.x, target.y);
+        createClayBeadBurst(target.x, target.y, SUBJECT_META[selectedMode].accent);
+        mascotBounce = 1;
+        sfx.playCorrect();
+        problems = [];
+        currentChoiceTarget = null;
+        addScoreAndLevel();
+        clearTimeout(pendingSpawnTimerId);
+        pendingSpawnTimerId = setTimeout(() => {
+          if (isPlaying) spawnProblem();
+        }, 230);
+      } else {
+        sfx.playWrong();
+        mascotShock = 22;
+        btn.disabled = true;
+        btn.classList.add('is-wrong');
+        currentChoiceTarget.speed += 0.34;
+      }
+    }
+
+    function drawClayCloud(x, y, s) {
+      ctx.save();
+      // Soft drop shadow beneath cloud
+      ctx.fillStyle = 'rgba(135, 152, 192, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(x + 22 * s, y + 18 * s, 40 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Puffy 3D clay puffs
+      const drawPuff = (px, py, r) => {
+        const g = ctx.createRadialGradient(px - r * 0.3, py - r * 0.35, r * 0.12, px, py, r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.7, '#f5f8ff');
+        g.addColorStop(1, '#dce4f4');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawPuff(x, y, 18 * s);
+      drawPuff(x + 42 * s, y + 1 * s, 17 * s);
+      drawPuff(x + 21 * s, y - 9 * s, 23 * s);
+      ctx.restore();
+    }
+
+    function drawClayMascot() {
+      const meta = SUBJECT_META[selectedMode];
+      const cx = viewW / 2;
+      const scaleY = 1 + mascotBounce * 0.18;
+      const scaleX = 1 - mascotBounce * 0.12;
+      const baseY = viewH - 6;
+
+      ctx.save();
+      ctx.translate(cx, baseY);
+      ctx.scale(scaleX, scaleY);
+
+      // Soft contact shadow on clay hill
+      ctx.fillStyle = 'rgba(55, 95, 75, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(0, -1, 30, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sculpted clay antenna sprout & bead
+      ctx.strokeStyle = meta.deep;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -38);
+      ctx.lineTo(0, -50);
+      ctx.stroke();
+      drawClaySphere(0, -52, 7.5, '#ffffff', meta.light, meta.deep);
+
+      // Chubby 3D clay figurine body (radial lighting)
+      const bodyGrad = ctx.createRadialGradient(-10, -30, 5, 0, -18, 34);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.55, '#f4f6fc');
+      bodyGrad.addColorStop(0.88, '#d4dced');
+      bodyGrad.addColorStop(1, '#bcc8e0');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(0, -16, 28, Math.PI, 0, false);
+      ctx.quadraticCurveTo(28, -2, 0, -1);
+      ctx.quadraticCurveTo(-28, -2, -28, -16);
+      ctx.closePath();
+      ctx.fill();
+
+      // Colored clay scarf/collar cushion at bottom
+      const collarGrad = ctx.createLinearGradient(0, -11, 0, 2);
+      collarGrad.addColorStop(0, meta.light);
+      collarGrad.addColorStop(0.6, meta.accent);
+      collarGrad.addColorStop(1, meta.deep);
+      ctx.fillStyle = collarGrad;
+      drawRoundRect(ctx, -26, -10, 52, 10, 5);
+      ctx.fill();
+
+      // Top-left soft clay sheen on head
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-11, -31, 8, 4.5, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Puffy rosy cheeks
+      ctx.fillStyle = 'rgba(255, 148, 162, 0.6)';
+      ctx.beginPath();
+      ctx.ellipse(-13, -18, 5, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(13, -18, 5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy bead eyes
+      ctx.fillStyle = '#3c4257';
+      ctx.beginPath();
+      ctx.arc(-9, -24, 3.3, 0, Math.PI * 2);
+      ctx.arc(9, -24, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-10.1, -25.2, 1.15, 0, Math.PI * 2);
+      ctx.arc(7.9, -25.2, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mouth
+      ctx.strokeStyle = '#3c4257';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      if (mascotShock > 0) {
+        ctx.beginPath();
+        ctx.arc(0, -16, 3.6, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, -19, 4.6, 0.16 * Math.PI, 0.84 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBackground() {
+      const meta = SUBJECT_META[selectedMode];
+
+      // Soft matte pastel sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      skyGrad.addColorStop(0, meta.skyTop);
+      skyGrad.addColorStop(1, meta.skyBottom);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Gentle drifting clay clouds
+      clouds.forEach(c => drawClayCloud(c.x * viewW, c.y * viewH, c.scale));
+
+      // Back clay mound hill
+      const hill1 = ctx.createLinearGradient(0, viewH - 52, 0, viewH);
+      hill1.addColorStop(0, '#d7f3e4');
+      hill1.addColorStop(0.55, '#b2e4c9');
+      hill1.addColorStop(1, '#8bcba8');
+      ctx.fillStyle = hill1;
+      ctx.beginPath();
+      ctx.moveTo(0, viewH - 26);
+      ctx.quadraticCurveTo(viewW * 0.25, viewH - 54, viewW * 0.56, viewH - 28);
+      ctx.quadraticCurveTo(viewW * 0.84, viewH - 12, viewW, viewH - 34);
+      ctx.lineTo(viewW, viewH);
+      ctx.lineTo(0, viewH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front clay mound hill with soft top sheen
+      const hill2 = ctx.createLinearGradient(0, viewH - 32, 0, viewH);
+      hill2.addColorStop(0, '#c6eed8');
+      hill2.addColorStop(0.4, '#9ddbb9');
+      hill2.addColorStop(1, '#79bd98');
+      ctx.fillStyle = hill2;
+      ctx.beginPath();
+      ctx.moveTo(0, viewH - 16);
+      ctx.quadraticCurveTo(viewW * 0.34, viewH - 30, viewW * 0.72, viewH - 14);
+      ctx.quadraticCurveTo(viewW * 0.9, viewH - 8, viewW, viewH - 18);
+      ctx.lineTo(viewW, viewH);
+      ctx.lineTo(0, viewH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft clay bead danger line
+      const dangerLineY = viewH - 56;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(242, 108, 118, 0.7)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([2, 13]);
+      ctx.beginPath();
+      ctx.moveTo(14, dangerLineY);
+      ctx.lineTo(viewW - 14, dangerLineY);
+      ctx.stroke();
+      ctx.restore();
+
+      drawClayMascot();
+    }
+
+    function drawCard(p) {
+      const meta = SUBJECT_META[p.kind];
+      const left = p.x - p.w / 2;
+      const top = p.y - p.h / 2;
+      const rad = Math.min(20, p.h * 0.4);
+
+      ctx.save();
+
+      // 1. Soft colored outer drop shadow
+      ctx.shadowColor = meta.cardEdge;
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 9;
+
+      // 2. Sculpted puffed clay pill base gradient
+      const baseGrad = ctx.createLinearGradient(left, top, left, top + p.h);
+      baseGrad.addColorStop(0, '#ffffff');
+      baseGrad.addColorStop(0.72, '#fafbff');
+      baseGrad.addColorStop(1, meta.cardTint);
+      ctx.fillStyle = baseGrad;
+      drawRoundRect(ctx, left, top, p.w, p.h, rad);
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+
+      // 3. Inner bottom cushion shadow & top highlight clipped cleanly inside card
+      ctx.save();
+      drawRoundRect(ctx, left, top, p.w, p.h, rad);
+      ctx.clip();
+
+      // Soft bottom inset thick clay edge
+      ctx.fillStyle = meta.cardEdge;
+      drawRoundRect(ctx, left - 2, top + p.h - 11, p.w + 4, 15, 8);
+      ctx.fill();
+
+      // Top inner glossy rim highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.lineWidth = 4;
+      drawRoundRect(ctx, left + 2, top + 2, p.w - 4, p.h - 6, rad - 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Subtle pastel clay rim stroke
+      ctx.strokeStyle = meta.light;
+      ctx.lineWidth = 1.6;
+      drawRoundRect(ctx, left, top, p.w, p.h, rad);
+      ctx.stroke();
+
+      // Little 3D clay button pin on top center
+      drawClaySphere(p.x, top + 1, 6.2, '#ffffff', meta.light, meta.deep);
+
+      // Card Typography
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (p.kind === 'math') {
+        ctx.fillStyle = '#3c4257';
+        ctx.font = `900 19px ${FONT_UI}`;
+        ctx.fillText(p.lines[0], p.x, p.y - 1);
+      } else if (p.kind === 'english') {
+        ctx.fillStyle = '#3c4257';
+        ctx.font = `900 18px ${FONT_UI}`;
+        ctx.fillText(p.lines[0], p.x, p.y - 11);
+        ctx.fillStyle = meta.deep;
+        ctx.font = '700 13px "Consolas", "Courier New", monospace';
+        ctx.fillText(p.subText, p.x, p.y + 12);
+      } else if (p.kind === 'history') {
+        ctx.fillStyle = '#3c4257';
+        ctx.font = `900 17px ${FONT_UI}`;
+        const lineH = 25;
+        const startY = p.y - ((p.lines.length - 1) * lineH) / 2 - 1;
+        p.lines.forEach((line, i) => ctx.fillText(line, p.x, startY + i * lineH));
+      } else if (p.kind === 'poetry') {
+        ctx.fillStyle = '#3c4257';
+        ctx.font = `900 22px ${FONT_UI}`;
+        ctx.fillText(p.lines[0], p.x, p.y - 11);
+        ctx.fillStyle = '#7c8299';
+        ctx.font = `700 12px ${FONT_UI}`;
+        ctx.fillText(p.subText, p.x, p.y + 14);
+      }
+
+      ctx.restore();
+    }
+
+    function update() {
+      if (!isPlaying) return;
+      const isChoiceMode = SUBJECT_META[selectedMode].isChoice;
+
+      clouds.forEach(c => {
+        c.x += c.speed;
+        if (c.x > 1.12) c.x = -0.14;
+      });
+      if (mascotBounce > 0.01) mascotBounce *= 0.84;
+      else mascotBounce = 0;
+      if (mascotShock > 0) mascotShock--;
+
+      if (!isChoiceMode) {
+        spawnTimer++;
+        const interval = Math.max(120, 220 - (level - 1) * 12);
+        if (problems.length === 0 && spawnTimer > 20) {
+          spawnProblem();
+          spawnTimer = 0;
+        } else if (spawnTimer >= interval) {
+          spawnProblem();
+          spawnTimer = 0;
+        }
+      }
+
+      const dangerLineY = viewH - 56;
+      for (let i = problems.length - 1; i >= 0; i--) {
+        const p = problems[i];
+        p.y += p.speed;
+        if (p.y + p.h / 2 >= dangerLineY) {
+          sfx.playWarning();
+          mascotShock = 28;
+          createClayBeadBurst(p.x, dangerLineY - 8, '#f26c76');
+          problems.splice(i, 1);
+          strikes += 1;
+          updateStrikesUI(strikes);
+
+          if (isChoiceMode) {
+            currentChoiceTarget = null;
+            resetChoiceButtons(true);
+          }
+
+          if (strikes >= 5) {
+            endGame();
+            return;
+          }
+          if (isChoiceMode) spawnProblem();
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = beams.length - 1; i >= 0; i--) {
+        beams[i].life -= 0.09;
+        if (beams[i].life <= 0) beams.splice(i, 1);
+      }
+
+      draw();
+      animFrameId = requestAnimationFrame(update);
+    }
+
+    function draw() {
+      drawBackground();
+      problems.forEach(drawCard);
+
+      beams.forEach(b => {
+        const meta = SUBJECT_META[selectedMode];
+        const steps = 8;
+        ctx.save();
+        ctx.globalAlpha = b.life * 0.9;
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const bx = b.startX + (b.targetX - b.startX) * t;
+          const by = b.startY + (b.targetY - b.startY) * t;
+          const br = (3.5 + (i % 2) * 1.4) * b.life;
+          drawClaySphere(bx, by, Math.max(1.5, br), '#ffffff', meta.light, meta.accent);
+        }
+        ctx.restore();
+      });
+
+      particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        drawClaySphere(pt.x, pt.y, pt.r * (0.45 + pt.life * 0.55), pt.pal.l, pt.pal.m, pt.pal.d);
+        ctx.restore();
+      });
+    }
+
+    function stopToMenu() {
+      isPlaying = false;
+      cancelAnimationFrame(animFrameId);
+      clearTimeout(pendingSpawnTimerId);
+      problems = [];
+      particles = [];
+      beams = [];
+      currentChoiceTarget = null;
+      mascotBounce = 0;
+      mascotShock = 0;
+      answerInput.disabled = true;
+      answerInput.value = '';
+      resetChoiceButtons(true);
+      gameOverOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+      mainContainer.classList.remove('shake');
+      drawBackground();
+    }
+
+    function startGame() {
+      sfx.init();
+      clearTimeout(pendingSpawnTimerId);
+      score = 0;
+      level = 1;
+      strikes = 0;
+      problems = [];
+      particles = [];
+      beams = [];
+      spawnTimer = 0;
+      historyQueue = [];
+      englishQueue = [];
+      poetryQueue = [];
+      currentChoiceTarget = null;
+      choiceLock = false;
+      mascotBounce = 0;
+      mascotShock = 0;
+
+      scoreValEl.textContent = '0';
+      levelValEl.textContent = '1';
+      updateStrikesUI(0);
+      highScoreValEl.textContent = getHighScore(selectedMode);
+
+      mainContainer.classList.remove('shake');
+      startOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+
+      if (!SUBJECT_META[selectedMode].isChoice) {
+        answerInput.disabled = false;
+        answerInput.value = '';
+        answerInput.focus();
+      } else {
+        answerInput.disabled = true;
+        answerInput.blur();
+      }
+
+      isPlaying = true;
+      cancelAnimationFrame(animFrameId);
+      spawnProblem();
+      update();
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearTimeout(pendingSpawnTimerId);
+      gameOverTimestamp = Date.now();
+      sfx.playGameOver();
+      answerInput.disabled = true;
+      answerInput.blur();
+      choiceBtns.forEach(b => { b.disabled = true; });
+
+      mainContainer.classList.remove('shake');
+      void mainContainer.offsetWidth;
+      mainContainer.classList.add('shake');
+
+      gameOverOverlay.classList.add('hidden');
+      void gameOverOverlay.offsetWidth;
+      gameOverOverlay.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.subject-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        applySubjectTheme(card.dataset.mode);
+      });
+    });
+
+    submitBtn.addEventListener('click', submitTypedAnswer);
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) submitTypedAnswer();
+    });
+
+    choiceBtns.forEach(btn => {
+      btn.addEventListener('click', () => handleChoice(parseInt(btn.dataset.idx, 10)));
+    });
+
+    canvas.addEventListener('click', () => {
+      if (isPlaying && !SUBJECT_META[selectedMode].isChoice) answerInput.focus();
+    });
+
+    startBtn.addEventListener('click', startGame);
+    switchModeBtn.addEventListener('click', stopToMenu);
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+    gameOverOverlay.addEventListener('click', () => {
+      if (Date.now() - gameOverTimestamp > 800) startGame();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isPlaying && !gameOverOverlay.classList.contains('hidden')) {
+        if ((e.key === 'Enter' || e.key === ' ') && Date.now() - gameOverTimestamp > 800) {
+          e.preventDefault();
+          startGame();
+        }
+        return;
+      }
+      if (isPlaying && SUBJECT_META[selectedMode].isChoice && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) {
+          e.preventDefault();
+          handleChoice(idx);
+        }
+      }
+    });
+
+    applySubjectTheme('math');
+    resizeCanvas();
+  </script>
+</body>
+</html>
